@@ -321,15 +321,24 @@ More examples:
 
 ## 🗺️ Roadmap
 
+### Shipped
+
 - [x] GraphQL: introspection + unauthenticated query proof, app-aware patch/verify
 - [x] REST: spec-aware auth bypass + bounded parameter fuzzing, HTML-escape patch
 - [x] WebSocket: anonymous handshake proof, token-gate patch
 - [x] Executive PDF from any run
 - [x] One-command CLI with automatic scope gate
 - [x] BFLA testing with a supplied low-privilege token
+- [x] BOLA cross-tenant comparison with a supplied token and tenant id
 - [x] 429-aware pause/resume across every HTTP probe
 - [x] CI mode: exit 1 on an unverified finding
-- [x] BOLA cross-tenant comparison with a supplied credential
+
+### Next
+
+- [ ] BOLA tenant discovery without `--other-tenant`
+- [ ] Auto-patch for access-control findings (role/tenant guards)
+- [ ] CI artifacts: JUnit / SARIF for pipeline dashboards
+- [ ] Authenticated REST workflow testing beyond single requests
 
 ---
 
