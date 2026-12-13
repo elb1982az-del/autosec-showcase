@@ -125,10 +125,51 @@ autosec report .autosec/runs/<id> --out reports/brief.pdf
 |---|---|
 | `--source DIR` | Local application source. Enables patch + verify for a real app. |
 | `--no-ai` | Deterministic narrative and patch; no external model calls. |
+| `--token JWT` | Low-privilege bearer token for BFLA testing. Never persisted. |
+| `--ci` | Exit 1 when a finding is left unverified; 0 when the run is verified. |
 | `--dry-run` | Prints the plan; sends nothing. |
 | `--resume DIR` | Continues an existing run from its `context.json`. |
 | `--report RUN` | Renders the Boss Pitch PDF from a run. |
 | `--out FILE` | PDF output path. |
+
+---
+
+## 🧪 Auth testing, backoff and CI
+
+Three things stop a finding from being a one-off demo.
+
+### Low-privilege token → BFLA
+
+```bash
+autosec 127.0.0.1:3100 --token <low-priv-jwt> --ci
+```
+
+The REST playbook replays protected operations with the supplied token and reports
+`rest.bfla` when a viewer reaches admin data. The token is used in memory only — it is
+never written to `context.json` or the evidence files.
+
+<div align="center">
+<img src="screenshots/auth-ci.png" alt="Low-privilege token reaches an admin endpoint, CI exits 1" width="100%">
+</div>
+
+### 429-aware backoff
+
+Every HTTP probe honours `Retry-After` and `RateLimit-Reset`, sleeps, retries with a
+cap, then continues the chain instead of collapsing on the first throttle.
+
+<div align="center">
+<img src="screenshots/rate-limit.png" alt="429 backoff pauses twice then resumes" width="100%">
+</div>
+
+### The CI gate
+
+`--ci` turns the run into a pass/fail signal:
+
+| Run ends… | Exit |
+|---|---|
+| findings present, not verified (e.g. BFLA detection, no role patch) | **1** |
+| findings verified, exploit blocked, happy path preserved | **0** |
+| blocked with no finding | 2 |
 
 ---
 
@@ -268,9 +309,10 @@ More examples:
 - [x] WebSocket: anonymous handshake proof, token-gate patch
 - [x] Executive PDF from any run
 - [x] One-command CLI with automatic scope gate
-- [ ] Authenticated BOLA/BFLA testing with supplied low-privilege credentials
-- [ ] Rate-limit backoff for real-world gateways
-- [ ] CI mode: fail the build on an unverified finding
+- [x] BFLA testing with a supplied low-privilege token
+- [x] 429-aware pause/resume across every HTTP probe
+- [x] CI mode: exit 1 on an unverified finding
+- [ ] BOLA cross-tenant comparison with a supplied credential
 
 ---
 
