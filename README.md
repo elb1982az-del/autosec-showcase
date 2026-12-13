@@ -13,7 +13,7 @@
 
 **Surgical security assessments that end in a verified patch — not another scanner report.**
 
-[![Private preview](https://img.shields.io/badge/status-private_preview-ff4d6d?style=flat-square)](#)
+[![Public showcase](https://img.shields.io/badge/status-public_showcase-7ee787?style=flat-square)](#)
 [![Node.js 22+](https://img.shields.io/badge/runtime-Node.js_22+-5fa04e?style=flat-square)](#)
 [![GraphQL · REST · WebSocket](https://img.shields.io/badge/playbooks-GraphQL_·_REST_·_WebSocket-5fe1e1?style=flat-square)](#)
 [![Evidence backed](https://img.shields.io/badge/evidence-SHA--256-8b5cf6?style=flat-square)](#)
@@ -276,9 +276,9 @@ More examples:
 
 ## 🔒 About this repository
 
-This is a **private showcase**. It contains the story, the briefs and the screenshots.
+This is a **public showcase**. It contains the story, the briefs and the screenshots.
 
-**The engine source is intentionally excluded.** `src/`, `bin/`, `test-*`, fixtures, package manifests and runtime state are ignored by [`.gitignore`](.gitignore). The private source tree stays private.
+**The engine source remains private.** `src/`, `bin/`, `test-*`, fixtures, package manifests and runtime state are ignored by [`.gitignore`](.gitignore). The private source tree stays private.
 
 <div align="center">
 
