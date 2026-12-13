@@ -1,0 +1,35 @@
+# The engine source is private. This showcase repository only ships docs,
+# briefs and images. Everything below is excluded on purpose.
+
+# Source and build
+src/
+bin/
+test/
+test-*/
+fixtures/
+scripts/
+package.json
+package-lock.json
+*.js
+*.mjs
+*.cjs
+*.ts
+node_modules/
+.venv/
+.autosec/
+Dockerfile
+docker-compose*.yml
+
+# Runtime and local state
+.env
+.env.*
+*.log
+*.pcap
+reports/*.json
+*.sqlite
+*.db
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
