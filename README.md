@@ -126,6 +126,7 @@ autosec report .autosec/runs/<id> --out reports/brief.pdf
 | `--source DIR` | Local application source. Enables patch + verify for a real app. |
 | `--no-ai` | Deterministic narrative and patch; no external model calls. |
 | `--token JWT` | Low-privilege bearer token for BFLA testing. Never persisted. |
+| `--other-tenant ID` | Second tenant for BOLA cross-tenant comparison. |
 | `--ci` | Exit 1 when a finding is left unverified; 0 when the run is verified. |
 | `--dry-run` | Prints the plan; sends nothing. |
 | `--resume DIR` | Continues an existing run from its `context.json`. |
@@ -151,6 +152,22 @@ never written to `context.json` or the evidence files.
 <div align="center">
 <img src="screenshots/auth-ci.png" alt="Low-privilege token reaches an admin endpoint, CI exits 1" width="100%">
 </div>
+
+### Cross-tenant token → BOLA
+
+```bash
+autosec 127.0.0.1:3200 --token <low-priv-jwt> --other-tenant org_2 --ci
+```
+
+The engine reads the tenant claim from the token, reads the token's own tenant as a
+baseline, then rebuilds the same operation with the other tenant id. If both answer
+200 and the second response carries different data, it reports `rest.bola`
+(CWE-639) with both responses in evidence.
+
+```
+org_1 -> org_2 | own 200 other 200
+{"orgId":"org_2","seats":240,"spend":18200,"plan":"enterprise"}
+```
 
 ### 429-aware backoff
 
@@ -312,7 +329,7 @@ More examples:
 - [x] BFLA testing with a supplied low-privilege token
 - [x] 429-aware pause/resume across every HTTP probe
 - [x] CI mode: exit 1 on an unverified finding
-- [ ] BOLA cross-tenant comparison with a supplied credential
+- [x] BOLA cross-tenant comparison with a supplied credential
 
 ---
 
