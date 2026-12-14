@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-label="Autosec — Exploit. Patch. Prove.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071425"/>
+      <stop offset="0.55" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#102B45"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0E8F8F" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0E8F8F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0E8F8F"/>
+      <stop offset="1" stop-color="#5FE1E1"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#5FE1E1" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="620" fill="url(#bg)"/>
+  <rect width="1600" height="620" fill="url(#grid)"/>
+  <circle cx="1380" cy="90" r="260" fill="url(#glow)"/>
+  <circle cx="1220" cy="580" r="210" fill="#5FE1E1" opacity="0.05" filter="url(#soft)"/>
+
+  <rect x="0" y="0" width="1600" height="4" fill="url(#accent)"/>
+
+  <text x="92" y="118" fill="#5FE1E1" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="9">AUTOSEC ENGINE</text>
+
+  <text x="88" y="238" fill="#FFFFFF" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="88" font-weight="800" letter-spacing="-3">Exploit. Patch.</text>
+  <text x="88" y="336" fill="#5FE1E1" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="88" font-weight="800" letter-spacing="-3">Prove.</text>
+
+  <text x="92" y="398" fill="#C9D6E8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="25">Surgical security assessments that end in a verified patch —</text>
+  <text x="92" y="434" fill="#8FA3BF" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="25">not another scanner report.</text>
+
+  <g font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="18" font-weight="700">
+    <rect x="92" y="484" width="146" height="40" rx="20" fill="#0E8F8F" fill-opacity="0.22" stroke="#0E8F8F"/>
+    <text x="165" y="510" fill="#BDF7F7" text-anchor="middle">GraphQL</text>
+    <rect x="252" y="484" width="204" height="40" rx="20" fill="#0E8F8F" fill-opacity="0.22" stroke="#0E8F8F"/>
+    <text x="354" y="510" fill="#BDF7F7" text-anchor="middle">REST / OpenAPI</text>
+    <rect x="470" y="484" width="166" height="40" rx="20" fill="#0E8F8F" fill-opacity="0.22" stroke="#0E8F8F"/>
+    <text x="553" y="510" fill="#BDF7F7" text-anchor="middle">WebSocket</text>
+    <rect x="650" y="484" width="146" height="40" rx="20" fill="#7EE787" fill-opacity="0.16" stroke="#7EE787"/>
+    <text x="723" y="510" fill="#C8F7CF" text-anchor="middle">CI-ready</text>
+  </g>
+
+  <g>
+    <rect x="996" y="108" width="508" height="402" rx="18" fill="#08111F" stroke="#243B57" stroke-width="2"/>
+    <rect x="996" y="108" width="508" height="48" rx="18" fill="#0D1B2D"/>
+    <rect x="996" y="138" width="508" height="18" fill="#0D1B2D"/>
+    <circle cx="1026" cy="132" r="6" fill="#FF5F56"/>
+    <circle cx="1048" cy="132" r="6" fill="#FFBD2E"/>
+    <circle cx="1070" cy="132" r="6" fill="#27C93F"/>
+    <text x="1250" y="138" fill="#6E86A6" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle">autosec · verified run</text>
+
+    <g font-family="DejaVu Sans Mono, monospace" font-size="20">
+      <text x="1030" y="202" fill="#5FE1E1">$</text>
+      <text x="1058" y="202" fill="#E7EEF9">autosec &lt;target&gt;</text>
+
+      <text x="1030" y="252" fill="#7EE787">✔</text>
+      <text x="1058" y="252" fill="#C9D6E8">fingerprint</text>
+      <text x="1350" y="252" fill="#6E86A6" text-anchor="end">graphql</text>
+
+      <text x="1030" y="298" fill="#7EE787">✔</text>
+      <text x="1058" y="298" fill="#C9D6E8">exploit</text>
+      <text x="1350" y="298" fill="#6E86A6" text-anchor="end">CWE-306</text>
+
+      <text x="1030" y="344" fill="#7EE787">✔</text>
+      <text x="1058" y="344" fill="#C9D6E8">patch</text>
+      <text x="1350" y="344" fill="#6E86A6" text-anchor="end">isolated copy</text>
+
+      <text x="1030" y="390" fill="#7EE787">✔</text>
+      <text x="1058" y="390" fill="#C9D6E8">verify</text>
+      <text x="1350" y="390" fill="#6E86A6" text-anchor="end">6 / 6 checks</text>
+    </g>
+
+    <rect x="1030" y="430" width="438" height="44" rx="8" fill="#0E8F8F" fill-opacity="0.16" stroke="#0E8F8F"/>
+    <text x="1050" y="458" fill="#BDF7F7" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="18" font-weight="700">FIXED &amp; VERIFIED</text>
+    <text x="1448" y="458" fill="#7EE787" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="end">exit 0</text>
+  </g>
+</svg>
