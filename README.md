@@ -5,18 +5,109 @@
 <br>
 
 [![Exploit AND Fix](https://img.shields.io/badge/loop-exploit_AND_fix-0E8F8F?style=flat-square)](#why-autosec)
-[![Capability gated](https://img.shields.io/badge/engine-capability_gated-5FE1E1?style=flat-square)](#how-it-works)
+[![Approval gated](https://img.shields.io/badge/gates-plan_%2B_patch-5FE1E1?style=flat-square)](#approval-gates)
 [![Evidence backed](https://img.shields.io/badge/evidence-SHA--256-8B5CF6?style=flat-square)](#proof)
-[![CI ready](https://img.shields.io/badge/CI-exit_codes-7EE787?style=flat-square)](#capabilities)
+[![Mobile ready](https://img.shields.io/badge/dashboard-mobile_ready-7EE787?style=flat-square)](#management-console)
 [![Node.js 22+](https://img.shields.io/badge/runtime-Node.js_22+-5FA04E?style=flat-square)](#about-this-repository)
 
 ### Security assessments that end in a verified patch.
 
-**Autosec fingerprints the real stack, proves the exploit, patches an isolated copy, and re-tests the fix.** No screenshot theatre. No “we think it’s fixed.”
+**Autosec fingerprints the real stack, proves the exploit, patches an isolated copy, and re-tests the fix.**
 
-[**Quickstart**](#quickstart) · [How it works](#how-it-works) · [Proof](#proof) · [Capabilities](#capabilities) · [Guardrails](#guardrails)
+[**Quickstart**](#quickstart) · [Dashboard](#management-console) · [Approval gates](#approval-gates) · [Proof](#proof) · [Capabilities](#capabilities)
 
 </div>
+
+---
+
+# ⚠️ WARNING — AUTHORIZED USE ONLY
+
+> **Autosec is intended exclusively for authorized security testing on systems you own or have explicit written permission to test.**
+>
+> Unauthorized scanning, probing, or exploitation may be illegal and can cause damage. You are solely responsible for obtaining proper authorization and complying with all applicable laws before using this tool. The author assumes no responsibility or liability for misuse or any damage caused by this software. **Do not use Autosec against any system you do not own or have written permission to test.**
+
+---
+
+## Screenshots & evidence
+
+### Management dashboard (desktop)
+
+![Autosec management dashboard](screenshots/dashboard-desktop.png)
+
+### Management dashboard (phone / narrow terminal)
+
+![Autosec dashboard mobile layout](screenshots/dashboard-mobile.png)
+
+### Management menu
+
+![Autosec management menu](screenshots/management-menu.png)
+
+### Two go/no-go approval gates
+
+![Plan approval and patch approval gates](screenshots/approval-gates.png)
+
+The dashboard is built directly from the saved run (`context.json` + evidence files), not a hand-written summary:
+
+- boxed, colored **Findings by severity** table with distribution bars and verified count
+- **verified status on every finding** (`yes — all N/N verification checks passed`, or `no — state: …`)
+- **full evidence output** per finding — ID, class, CWE, confidence, endpoint/file, description, evidence path, SHA-256 and the actual saved evidence file contents
+- **Stages / Operators** table: Recon, Classifier, Planner, Exploiter, Narrator, Patcher, Verifier, Analyst
+- responsive layout: wide terminals get boxed tables; narrow/phone terminals switch to a compact key:value layout with 2-space continuation indent and hard-wrapped long URLs/JSON, so nothing overflows horizontally
+- `--width <n>` or `AUTOSEC_WIDTH` overrides the detected width
+
+---
+
+## Quickstart
+
+One command starts a surgical assessment. The scope gate and approval gates are automatic.
+
+```bash
+# full chain against a local app you are authorised to test
+autosec http://127.0.0.1:8081 --source ./app
+
+# deterministic mode — no external model calls
+autosec 127.0.0.1:8081 --source ./app --no-ai
+
+# plan only — print the plan preview, send nothing
+autosec 127.0.0.1:8081 --dry-run
+
+# management console: Start New Operation / View Status / Stop Operation / Exit
+autosec menu
+
+# full evidence dashboard for a saved run (or latest)
+autosec status
+autosec status .autosec/runs/<id> --width 40
+```
+
+Every run shows the plan preview first and waits for explicit approval:
+
+```text
+Approve this plan? [y/N]
+```
+
+After exploitation, the proposed patch is shown as a diff and waits for a second explicit approval:
+
+```text
+Approve patch? [y/N]
+```
+
+Declining the plan sends no requests (`Plan not approved. No requests were sent.`). Declining the patch applies no fix (`Patch not approved. No fix was applied.`). Nothing auto-runs; nothing is patched or pushed without your approval.
+
+### CLI options
+
+| Flag | What it does |
+|---|---|
+| `--source DIR` | Local application source. Enables patch + verify for a real app. |
+| `--no-ai` | Deterministic narrative and patch; no external model calls. |
+| `--token <jwt>` | Low-privilege bearer token for BFLA testing. Never persisted. |
+| `--other-tenant ID` | Second tenant for BOLA cross-tenant comparison. |
+| `--ci` | Exit 1 when a finding is left unverified; 0 when the run is verified. |
+| `--dry-run` | Prints the plan preview; sends nothing. |
+| `--resume DIR` | Continues an existing run from its `context.json` (still asks approval first). |
+| `--report RUN` | Renders the executive brief from a run. |
+| `--out FILE` | Output path for the brief. |
+| `menu` / `dashboard` | Interactive management console (Start / View Status / Stop / Exit). |
+| `status [run] [--width n]` | One-shot full-evidence dashboard for a run. |
 
 ---
 
@@ -43,8 +134,8 @@ Autosec is built around that second half.
 <p>Every finding carries an evidence file and a SHA-256. Every verification check carries PASS or FAIL. Context is written once, atomically, so a run can be resumed and reviewed.</p>
 </td>
 <td width="50%" valign="top">
-<h3>⚙️ Built for CI</h3>
-<p><code>--ci</code> exits <b>1</b> on an unverified finding and <b>0</b> on a verified fix. Auth testing covers BFLA and cross-tenant BOLA. HTTP probes pause and resume on <b>429</b>.</p>
+<h3>✋ You stay in control</h3>
+<p>The plan is shown before any request and the fix diff is shown before any patch. Both wait for your explicit <b>y/N</b>. Nothing auto-runs or auto-pushes.</p>
 </td>
 </tr>
 </table>
@@ -53,68 +144,12 @@ Autosec is built around that second half.
 
 ---
 
-## Quickstart
-
-One command starts a surgical assessment. The scope gate is automatic.
-
-```bash
-autosec <target>
-```
-
-```bash
-# full chain against a local app you are authorised to test
-autosec http://127.0.0.1:8081 --source ./dvws-node
-
-# deterministic mode — no external model calls
-autosec 127.0.0.1:8081 --source ./dvws-node --no-ai
-
-# plan only — print the playbook, send nothing
-autosec 127.0.0.1:8081 --dry-run
-
-# continue an interrupted run
-autosec --resume .autosec/runs/<id>
-```
-
-<div align="center">
-<img src="screenshots/autosec-run.png" alt="Autosec CLI running a surgical assessment" width="100%">
-</div>
-
-<details>
-<summary><b>CLI options</b></summary>
-
-| Flag | What it does |
-|---|---|
-| `--source DIR` | Local application source. Enables patch + verify for a real app. |
-| `--no-ai` | Deterministic narrative and patch; no external model calls. |
-| `--token JWT` | Low-privilege bearer token for BFLA testing. Never persisted. |
-| `--other-tenant ID` | Second tenant for BOLA cross-tenant comparison. |
-| `--ci` | Exit 1 when a finding is left unverified; 0 when the run is verified. |
-| `--dry-run` | Prints the plan; sends nothing. |
-| `--resume DIR` | Continues an existing run from its `context.json`. |
-| `--report RUN` | Renders the executive brief from a run. |
-| `--out FILE` | Output path for the brief. |
-
-</details>
-
----
-
-## The difference
-
-| Without Autosec | With Autosec |
-|---|---|
-| Scanner noise and manual triage | Capability-detected, single playbook |
-| “We think it’s fixed” | Baseline → exploit blocked → happy path → tests |
-| Screenshots scattered across tickets | Evidence files with SHA-256 hashes |
-| Engineering writes the executive summary | Brief generated from the run record |
-| Weeks between finding and fixing | One command from target to verified patch |
-
----
-
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Target] --> B[Instant fingerprint]
+    A[Target] --> P[Plan preview + y/N]
+    P --> B[Instant fingerprint]
     B --> C{Capability}
     C -->|GraphQL| D[Schema-driven probe]
     C -->|REST / OpenAPI| E[Spec-driven auth + parameter tests]
@@ -123,9 +158,9 @@ flowchart LR
     D --> G[Evidence + SHA-256]
     E --> G
     F --> G
-    G --> H[Patch in isolated copy]
+    G --> H[Patch preview + y/N]
     H --> I[Baseline · blocked · happy path · tests]
-    I --> J[Verdict + brief]
+    I --> J[Verdict + dashboard + brief]
 ```
 
 **Operating principle:** no nmap, no port sweeps, no blind fuzzing. Scope is the single host you name. If the engine cannot fingerprint a supported capability, it stops with a reason rather than inventing work.
@@ -134,55 +169,34 @@ flowchart LR
 
 ## Proof
 
-A real run against **DVWS-Node**, a deliberately vulnerable open-source Node.js lab.
+A real run against a deliberately vulnerable local GraphQL lab.
 
 ```text
 target    http://127.0.0.1:8081
-mode      surgical  ·  authorised scope gate on
-source    /opt/labs/dvws-node
-
-✔ Recon complete — HTTP 200 · Express, Node.js
-✔ Capabilities classified — graphql (introspection enabled)
-✔ Plan: graphql.introspection
-✔ Exploited — 2 finding(s), evidence saved
-✔ Verification complete — 6/6 checks
-PASS
+plan      graphql.introspection
+findings  F1 GraphQL introspection exposed (CWE-200, Medium)
+          F2 Unauthenticated GraphQL query exposes data (CWE-306, High)
+verified  yes — 6/6 verification checks passed
 ```
-
-<details>
-<summary><b>Open the full proof: findings, exploit, diff and verification record</b></summary>
-
-| # | Finding | CWE | Severity |
-|---|---|---|---|
-| F1 | GraphQL introspection exposed | CWE-200 | Medium |
-| F2 | Unauthenticated GraphQL query exposes data (`userSearchByUsername`) | CWE-306 | **High** |
 
 **Proof** — anonymous request, no token:
 
 ```graphql
-{ userSearchByUsername(username: "admin") { username admin } }
+{ userSearchByUsername(username: "admin") { id username password admin } }
 ```
 
 ```json
 {"data":{"userSearchByUsername":[{"username":"admin","admin":true}]}}
 ```
 
-**Fix** — applied to a copy, not production:
+**Fix** — applied to an isolated copy only after approval:
 
 ```diff
- src/server.js
--  introspection: true,
-+  introspection: false,
-
- src/graphql/schema.js
-   userSearchByUsername: async (parent, args, context, info) => {
-+    if (typeof context.user == 'undefined') {
-+      throw new Error('Missing JWT Auth Token');
-+    }
-     user = args.username;
+-export const INTROSPECTION_ENABLED = true;
++export const INTROSPECTION_ENABLED = false;
 ```
 
-**Verification**
+**Verification** — 6/6 checks:
 
 | Check | Result |
 |---|---|
@@ -193,9 +207,53 @@ PASS
 | Patched app blocks introspection | ✅ PASS |
 | Patched app blocks anonymous query | ✅ PASS |
 
-Authorised flow was also re-tested: login → token → the same query returns the admin record; introspection is refused by Apollo.
+The full dashboard shows every finding with its verified status and complete evidence file contents — run it with:
 
-</details>
+```bash
+autosec status .autosec/runs/<id>
+```
+
+---
+
+## Management console
+
+```bash
+autosec menu
+```
+
+| Option | What it does |
+|---|---|
+| **1) Start New Operation** | Ask for target/source, show the plan preview, wait for **y/N**, ask for **patch approval (y/N)**, then launch the operation in the background. |
+| **2) View Status** | Full evidence dashboard for the active/latest run (Operators, Findings by severity, full evidence, verified status). |
+| **3) Stop Operation** | Stop the active background operation. |
+| **4) Exit** | Leave the console (confirms if an operation is still running). |
+
+The same dashboard is available non-interactively:
+
+```bash
+autosec status
+autosec status --width 40
+```
+
+### Findings by severity — boxed and colored
+
+- Critical / High / Medium / Low / Info rows with color, counts and distribution bars
+- Total and verified counts
+- Each finding has its own verified badge and its full evidence content
+
+### Verified status on every finding
+
+Each finding card states exactly what was verified, e.g.:
+
+```text
+Verified: yes (all 6/6 verification checks passed)
+```
+
+or, for a detection-only or unverified run:
+
+```text
+Verified: no (state: exploited)
+```
 
 ---
 
@@ -258,6 +316,12 @@ Every HTTP probe honours `Retry-After` and `RateLimit-Reset`, pauses, retries wi
 
 ---
 
+## Approval gates
+
+- **Plan approval is mandatory** — the plan preview is shown first and the engine waits for `y`/`yes`; denial or EOF sends **no requests**.
+- **Patch approval is mandatory** — the proposed fix diff is shown and the engine waits for `y`/`yes`; denial applies **no patch** and skips verification.
+- **Menu operations** ask both questions before launching: plan approval and patch approval. Declining patch runs detection only.
+
 ## Guardrails
 
 - **Authorised by construction** — `--authorized` is mandatory; the wrapper adds it, the engine refuses without it.
@@ -266,6 +330,7 @@ Every HTTP probe honours `Retry-After` and `RateLimit-Reset`, pauses, retries wi
 - **Stops on uncertainty** — “blocked: insufficient fingerprint” is a valid outcome.
 - **No production edits** — patches are applied to an isolated copy and verified there.
 - **Evidence, not adjectives** — every finding carries a SHA-256; every check carries PASS/FAIL.
+- **Nothing auto-runs or auto-pushes** — no automatic execution or publishing without explicit approval.
 
 > Only test systems you own or have explicit permission to test.
 
@@ -283,6 +348,8 @@ Every HTTP probe honours `Retry-After` and `RateLimit-Reset`, pauses, retries wi
 - [x] 429-aware pause/resume across every HTTP probe
 - [x] CI mode: exit 1 on an unverified finding
 - [x] One-command CLI with automatic scope gate
+- [x] Plan approval y/N gate and patch approval y/N gate
+- [x] Management console (`menu`), full-evidence dashboard (`status`), mobile layout
 
 ### Next
 
