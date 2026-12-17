@@ -378,6 +378,23 @@ Tests cover both positive and negative cases: every finding class must save raw 
 
 ---
 
+## Kali tool arsenal (`autosec tools`)
+
+Autosec can also drive the real local Kali tools through strict two-run verification:
+
+```bash
+autosec tools https://example.test --tool nikto,whatweb,httpx,ffuf,nuclei
+autosec tools https://example.test --tool sqlmap,katana,searchsploit --timeout 20000
+```
+
+Adapters: `nikto`, `sqlmap`, `whatweb`, `wpscan`, `ffuf`, `gobuster`, `dirb`, `hydra`, `nuclei`, `subfinder`, `httpx`, `katana`, `dnsx`, `tlsx`, `amass`, `masscan`, `searchsploit`, `msfconsole`.
+
+- shows a plan preview with adapter availability and waits for **y/N** before any tool runs; declining runs nothing
+- runs each selected adapter twice with bounded `execFile` arguments and a timeout (no shell)
+- records a `tool.<name>` finding only when the same proof snippet appears in the raw tool output of BOTH runs; otherwise the finding is dropped
+- saves an evidence file containing the real command/args, first and second raw outputs, exit codes, matched proof snippet and `verification.raw` (first/second request+response)
+- missing tools are reported cleanly as skipped; hydra requires explicit username/userlist + password/passwordlist options and is never guessed; secrets are redacted
+
 ## CI, JUnit & SARIF
 
 Autosec can run non-interactively with CI artifacts generated from the same saved run context.
