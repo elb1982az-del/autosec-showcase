@@ -264,9 +264,11 @@ Verified: no (state: exploited)
 | **GraphQL** | Introspection exposure; query fields that answer without credentials | CWE-200, CWE-306 |
 | **REST / OpenAPI** | Spec-declared auth that is not enforced; reflected XSS in documented parameters | CWE-306, CWE-79 |
 | **WebSocket** | Anonymous upgrade that receives pushed frames | CWE-306 |
-| **Auth testing** | BFLA with a low-privilege token; BOLA across tenants with an explicit second tenant | CWE-285, CWE-639 |
+| **Auth testing** | BFLA with a low-privilege token; BOLA across tenants with an explicit second tenant or automatic tenant discovery | CWE-285, CWE-639 |
+| **Access-control patching** | Deterministic BFLA role guards and BOLA tenant guards, verified in an isolated copy | CWE-285, CWE-639 |
+| **Authenticated workflows** | Multi-step REST flows (collection → item) chained with the supplied token and saved as evidence | — |
 | **Resilience** | 429-aware pause/resume on every HTTP probe | — |
-| **CI gate** | Exit 1 on an unverified finding; 0 on a verified fix | — |
+| **CI gate & artifacts** | Exit 1 on an unverified finding; JUnit XML and SARIF 2.1.0 from the run context | — |
 
 <details>
 <summary><b>Auth testing, backoff and CI details</b></summary>
@@ -350,13 +352,16 @@ Every HTTP probe honours `Retry-After` and `RateLimit-Reset`, pauses, retries wi
 - [x] One-command CLI with automatic scope gate
 - [x] Plan approval y/N gate and patch approval y/N gate
 - [x] Management console (`menu`), full-evidence dashboard (`status`), mobile layout
+- [x] BOLA tenant discovery without `--other-tenant`
+- [x] Auto-patch for access-control findings (role/tenant guards)
+- [x] CI artifacts: JUnit / SARIF for pipeline dashboards
+- [x] Authenticated REST workflow testing beyond single requests
 
 ### Next
 
-- [ ] BOLA tenant discovery without `--other-tenant`
-- [ ] Auto-patch for access-control findings (role/tenant guards)
-- [ ] CI artifacts: JUnit / SARIF for pipeline dashboards
-- [ ] Authenticated REST workflow testing beyond single requests
+- [ ] More authenticated workflow shapes (write operations, pagination, dependent resources)
+- [ ] CI annotations directly on pull requests
+- [ ] SARIF rule metadata catalogue and baseline suppression
 
 ---
 
