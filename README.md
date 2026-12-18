@@ -101,6 +101,14 @@ Approve patch? [y/N]
 
 Declining the plan sends no requests (`Plan not approved. No requests were sent.`). Declining the patch applies no fix (`Patch not approved. No fix was applied.`). Nothing auto-runs; nothing is patched or pushed without your approval. Baseline findings are verified reproducible evidence and are reported with **no automatic source patch** and no patch prompt.
 
+New runs are **never auto-saved**. The working state lives in a temporary directory until the run ends, then the engine always asks:
+
+```text
+Save this run? [y/N]
+```
+
+Answering `y` copies the context + evidence into a unique `.autosec/runs/<timestamp>/` directory; answering `n` or EOF discards the working state and writes no run directory. `--resume` continues the explicitly resumed saved run.
+
 ### CLI options
 
 | Flag | What it does |
@@ -297,6 +305,7 @@ When no usable GraphQL, OpenAPI or WebSocket capability is fingerprinted, Autose
 ### Discovery
 
 - fetches the target root and a bounded same-origin crawl of links/forms (page cap)
+- **fingerprint probes before stopping**: probes known routes/API endpoints, `/robots.txt`, OpenAPI/Swagger paths (`/openapi.json`, `/swagger.json`) and `/graphql`/`/api/graphql` from the fingerprint before concluding there is no concrete lead; successful responses are mined for routes (robots.txt rules, sitemap entries, OpenAPI paths) and registered as candidate targets
 - fetches a small set of same-origin script bundles (prioritizing main/app/bundle scripts) and parses minified SPA bundles for:
   - quoted endpoint paths
   - template-literal endpoints and query parameter names (for example `` `/rest/products/search?q=${term}` ``)
@@ -425,7 +434,8 @@ With `--ci`, the result is suitable for a pipeline gate: unverified findings fai
 
 - **Plan approval is mandatory** — the plan preview is shown first and the engine waits for `y`/`yes`; denial or EOF sends **no requests**.
 - **Patch approval is mandatory** — the proposed fix diff is shown and the engine waits for `y`/`yes`; denial applies **no patch** and skips verification. Baseline findings have no automatic patch and do not ask for patch approval.
-- **Menu operations** ask before launching: plan approval, plus patch approval when a patchable local-source finding is in play. Declining patch runs detection only.
+- **Save prompt is mandatory** — new runs keep working state in a temp directory and always ask `Save this run? [y/N]`; only `y`/`yes` writes the run into `.autosec/runs/`, while `n`/EOF discards it. Nothing is auto-saved.
+- **Menu operations** ask before launching: plan approval, patch approval when a patchable local-source finding is in play, and whether to save the run at the end. Declining patch runs detection only.
 - **Nothing auto-runs or auto-pushes** — no automatic execution, committing, or publishing without explicit approval.
 
 ## Guardrails
@@ -433,6 +443,8 @@ With `--ci`, the result is suitable for a pipeline gate: unverified findings fai
 - **Authorised by construction** — `--authorized` is mandatory at engine level; the wrapper adds it, the engine refuses without it.
 - **Single-host scope** — the exact host in `--target`; no ranges or broad sweeps. Baseline network checks are limited to DNS records and a small common-port list for that same host.
 - **Bounded requests** — short timeouts, capped page/script discovery, a fixed HTTP request budget.
+- **Bounded AI budget** — per-run DeepSeek calls and tokens are hard-capped: `AUTOSEC_AI_MAX_CALLS` can lower the cap (hard maximum `8`; larger values and `Infinity` clamp to `8`) and `AUTOSEC_AI_TOKEN_BUDGET` bounds total tokens (default `200000`, always finite). When exhausted, the engine falls back to the offline template/patch instead of calling the model again; budget + `stopReason` are recorded in `context.telemetry`.
+- **Fingerprint probes before stopping** — baseline probes known routes/API endpoints, robots.txt, OpenAPI/Swagger and GraphQL paths and mines discovered routes before declaring `no_concrete_lead`.
 - **No production edits** — patches are applied to an isolated copy and verified there.
 - **Evidence, not adjectives** — raw request/response evidence with SHA-256; verified only from real reproduced proof.
 - **Stops on uncertainty** — missing local source stops auto-patching, and failed second-request reproduction drops the finding rather than guessing.
@@ -463,6 +475,9 @@ With `--ci`, the result is suitable for a pipeline gate: unverified findings fai
 - [x] Baseline fallback playbook (`web.baseline`) instead of stopping BLOCKED when GraphQL/OpenAPI/WebSocket is absent
 - [x] Deeper baseline checks: SQLi, auth bypass/JWT forgery, IDOR/broken access control, path traversal/filter bypass, unauthenticated config exposure, verbose error/stack leaks, missing security headers/cookie flags, DNS and port findings
 - [x] Strict two-request verification: real request + real response evidence with proof predicate; no hardcoded verified labels
+- [x] Per-run AI call/token hard budget (`AUTOSEC_AI_MAX_CALLS`, `AUTOSEC_AI_TOKEN_BUDGET`) with offline fallback and telemetry
+- [x] Fingerprint probes for robots.txt, OpenAPI/Swagger, GraphQL and known API paths before stopping with `no_concrete_lead`
+- [x] No auto-save: temp working state + mandatory `Save this run? [y/N]` prompt (menu asks save choice too)
 
 ### Next
 
